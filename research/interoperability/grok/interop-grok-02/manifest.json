@@ -1,0 +1,21 @@
+{
+  "oracle_sha256": "c8931ef407d871cc5b5c8ef208509fcf87faac2f372c54c1d45b02029de032ed",
+  "files": {
+    "response-schema.json": {
+      "bytes": 238,
+      "sha256": "027430f989da4009f009fab079d3b9ef76d33d6e2b312ee915f7942ba2dbb701"
+    },
+    "signal.wav": {
+      "bytes": 8044,
+      "sha256": "70610c94ed18ce61ae9641731c5473ac4b2fd54a3bd45a8d4cab69795a28ef64"
+    },
+    "README.md": {
+      "bytes": 877,
+      "sha256": "ec36726be6440cd8d84500b49ca3fb27c8ec286b4d0adae63c4629395b313ca4"
+    },
+    "analyze.py": {
+      "bytes": 346,
+      "sha256": "826a3cddeade390d194f7bf89c43d213633672bb783199c18872b09cd6f67d68"
+    }
+  }
+}
