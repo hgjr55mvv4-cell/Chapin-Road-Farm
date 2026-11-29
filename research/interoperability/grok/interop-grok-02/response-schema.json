@@ -1,0 +1,17 @@
+{
+  "fields": [
+    "revision",
+    "retrieval",
+    "hashes",
+    "command",
+    "stdout",
+    "exit_code",
+    "isolation",
+    "pulse_count",
+    "frequency_hz",
+    "intervals_seconds",
+    "cost",
+    "retries",
+    "unknowns"
+  ]
+}
