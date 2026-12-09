@@ -2,6 +2,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from implementations import IMPLEMENTATIONS
@@ -37,6 +38,57 @@ class TruthTableTests(unittest.TestCase):
         self.assertEqual(report['mutants_rejected'], report['mutants_total'])
         self.assertGreaterEqual(report['correct_total'], 4)
         self.assertGreaterEqual(report['mutants_total'], 6)
+
+    def assert_incomplete(self):
+        report = evaluate_all()
+        self.assertTrue(report['coverage_issues'])
+        self.assertEqual(report['summary']['mutation_detection'], 'INCOMPLETE')
+        self.assertEqual(report['summary']['correct_acceptance'], 'INCOMPLETE')
+        self.assertEqual(report['summary']['correct_total'], 0)
+        self.assertEqual(report['summary']['mutants_total'], 0)
+
+    def test_empty_implementation_registry(self):
+        with patch.dict(IMPLEMENTATIONS, clear=True):
+            self.assert_incomplete()
+
+    def test_missing_named_mutant_despite_matching_global_totals(self):
+        mutants = IMPLEMENTATIONS['interval']['incorrect']
+        with patch.dict(mutants):
+            del mutants['touch_counts']
+            mutants['another_name_for_inclusive_end'] = mutants['inclusive_end']
+            self.assert_incomplete()
+
+    def test_uncallable_mutant_is_not_counted_as_a_rejection(self):
+        with patch.dict(IMPLEMENTATIONS['interval']['incorrect'], touch_counts=None):
+            self.assert_incomplete()
+
+    def test_absent_family_and_duplicate_truth_case(self):
+        with patch.dict(CASES):
+            del CASES['first_seen']
+            self.assert_incomplete()
+        with patch.dict(CASES, interval=[CASES['interval'][0]] * 8):
+            self.assert_incomplete()
+
+
+    def test_named_truth_case_replaced_with_alias(self):
+        for family, index, alias_index in (('first_seen', 0, 1), ('interval', 1, 2)):
+            with self.subTest(family=family):
+                cases = list(CASES[family])
+                missing = cases[index][0]
+                _, args, expected = cases[alias_index]
+                cases[index] = ('replacement alias', args, expected)
+                with patch.dict(CASES, {family: cases}):
+                    self.assert_incomplete()
+                    self.assertTrue(any(missing in issue for issue in evaluate_all()['coverage_issues']))
+
+    def test_additional_named_case_allowed(self):
+        cases = CASES['first_seen'] + [('extra negative payload', ([('q', -1)],), [('q', -1)])]
+        with patch.dict(CASES, first_seen=cases):
+            report = evaluate_all()
+            self.assertNotIn('coverage_issues', report)
+            self.assertEqual(report['summary']['mutation_detection'], 'PASS')
+            self.assertEqual(report['summary']['correct_acceptance'], 'PASS')
+            self.assertEqual(report['families']['first_seen']['num_truth_cases'], 9)
 
 
 if __name__ == '__main__':
