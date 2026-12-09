@@ -70,5 +70,26 @@ class TruthTableTests(unittest.TestCase):
             self.assert_incomplete()
 
 
+    def test_named_truth_case_replaced_with_alias(self):
+        for family, index, alias_index in (('first_seen', 0, 1), ('interval', 1, 2)):
+            with self.subTest(family=family):
+                cases = list(CASES[family])
+                missing = cases[index][0]
+                _, args, expected = cases[alias_index]
+                cases[index] = ('replacement alias', args, expected)
+                with patch.dict(CASES, {family: cases}):
+                    self.assert_incomplete()
+                    self.assertTrue(any(missing in issue for issue in evaluate_all()['coverage_issues']))
+
+    def test_additional_named_case_allowed(self):
+        cases = CASES['first_seen'] + [('extra negative payload', ([('q', -1)],), [('q', -1)])]
+        with patch.dict(CASES, first_seen=cases):
+            report = evaluate_all()
+            self.assertNotIn('coverage_issues', report)
+            self.assertEqual(report['summary']['mutation_detection'], 'PASS')
+            self.assertEqual(report['summary']['correct_acceptance'], 'PASS')
+            self.assertEqual(report['families']['first_seen']['num_truth_cases'], 9)
+
+
 if __name__ == '__main__':
     unittest.main()

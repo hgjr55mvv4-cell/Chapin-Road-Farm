@@ -18,6 +18,15 @@ PUBLISHED_VARIANTS = {
 }
 
 
+PUBLISHED_CASE_NAMES = {
+    'interval': {'partial overlap', 'touching endpoints', 'disjoint', 'nested',
+                 'identical', 'zero length first', 'zero length second', 'reverse partial'},
+    'first_seen': {'empty', 'single', 'two in order', 'adjacent duplicate',
+                   'nonadjacent duplicate', 'repeated all', 'not sorted',
+                   'two-key second appearance'},
+}
+
+
 def coverage_issues():
     issues = []
     for family in sorted(PUBLISHED_VARIANTS.keys() | IMPLEMENTATIONS.keys() | CASES.keys()):
@@ -26,6 +35,9 @@ def coverage_issues():
         names = [name for name, _, _ in cases]
         if len(names) < minimum or len(set(names)) != len(names):
             issues.append(f'{family}: expected at least {minimum} cases with distinct names')
+        missing_cases = sorted(PUBLISHED_CASE_NAMES.get(family, set()).difference(names))
+        if missing_cases:
+            issues.append(f'{family}: missing published cases: {", ".join(missing_cases)}')
         for group in ('correct', 'incorrect'):
             variants = IMPLEMENTATIONS.get(family, {}).get(group, {})
             required = PUBLISHED_VARIANTS.get(family, {}).get(group, set())
