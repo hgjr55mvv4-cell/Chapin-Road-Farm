@@ -174,4 +174,64 @@ class AdmissionTests(unittest.TestCase):
         self.base['candidates'][0]['sound_name'] = '../S-0001.wav'
         self.assertIn('BAD_FILE_NAME', self.run_audit()['per_candidate'][0]['reasons'])
 
+    def test_malformed_candidate_types_hold_cleanly_without_crashing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_p = Path(tmp) / 'labels.csv'
+            csv_p.write_text('sound_name,class_name,start_time,end_time\nclip.wav,bird,0.0,1.0\n')
+            manifest = {
+                'dataset': 'DataSED',
+                'dataset_revision': 'test',
+                'candidates': [
+                    'not-a-dict',
+                    {'sound_name': 123, 'split': 'train'},
+                    {'sound_name': 'clip.wav', 'split': 'train', 'provenance': 'bad'},
+                ],
+            }
+            res = audit(manifest, csv_p, tmp)
+            self.assertEqual(res['status'], 'HOLD')
+            self.assertEqual(res['admitted_candidates'], 0)
+            self.assertIn('BAD_CANDIDATE_RECORD', res['per_candidate'][0]['reasons'])
+            self.assertIn('BAD_FILE_NAME', res['per_candidate'][1]['reasons'])
+            self.assertIn('UNVERIFIED_LINEAGE_OR_RIGHTS', res['per_candidate'][2]['reasons'])
+
+    def test_noniterable_checks_list_dict_names_and_mixed_duplicate_lineage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            wav_p = Path(tmp) / 'clip.wav'
+            with wave.open(str(wav_p), 'wb') as w:
+                w.setnchannels(1)
+                w.setsampwidth(1)
+                w.setframerate(8000)
+                w.writeframes(bytes([128]) * 8000)
+            digest = hashlib.sha256(wav_p.read_bytes()).hexdigest()
+            csv_p = Path(tmp) / 'labels.csv'
+            csv_p.write_text('sound_name,class_name,start_time,end_time\nclip.wav,bird,0.1,0.5\n')
+            prov_train = {
+                'lineage_status': 'VERIFIED', 'original_recording_id': 'orig-1',
+                'evidence_ref': 'ev-1', 'rights_status': 'VERIFIED',
+                'rights_ref': 'rt-1', 'editing_history': 'raw',
+            }
+            prov_eval = {**prov_train}
+            manifest = {
+                'dataset': 'DataSED',
+                'dataset_revision': 'test',
+                'candidates': [
+                    'not-a-dict',
+                    {'sound_name': ['clip.wav'], 'split': 'train'},
+                    {'sound_name': {'name': 'clip.wav'}, 'split': 'train'},
+                    {'sound_name': 'clip.wav', 'split': 'train', 'audio_sha256': digest,
+                     'provenance': prov_train, 'independent_listening_checks': 123},
+                    {'sound_name': 'clip.wav', 'split': 'eval', 'audio_sha256': digest,
+                     'provenance': prov_eval, 'independent_listening_checks': []},
+                ],
+            }
+            res = audit(manifest, csv_p, tmp)
+            self.assertEqual(res['status'], 'HOLD')
+            self.assertEqual(res['duplicate_train_eval_lineages'], ['orig-1'])
+            self.assertIn('BAD_CANDIDATE_RECORD', res['per_candidate'][0]['reasons'])
+            self.assertIn('BAD_FILE_NAME', res['per_candidate'][1]['reasons'])
+            self.assertIn('BAD_FILE_NAME', res['per_candidate'][2]['reasons'])
+            self.assertIn('BAD_LISTENING_CHECKS', res['per_candidate'][3]['reasons'])
+            self.assertIn('TRAIN_EVAL_LINEAGE_LEAKAGE', res['per_candidate'][3]['reasons'])
+            self.assertIn('TRAIN_EVAL_LINEAGE_LEAKAGE', res['per_candidate'][4]['reasons'])
+
 if __name__ == '__main__': unittest.main()

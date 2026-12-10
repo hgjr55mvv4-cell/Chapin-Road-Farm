@@ -74,7 +74,9 @@ def inspect_wav(path, expected_sha256):
 
 
 def _valid_provenance(rec):
-    prov = rec.get('provenance') or {}
+    prov = rec.get('provenance')
+    if not isinstance(prov, dict):
+        return False
     return (prov.get('lineage_status') == 'VERIFIED'
             and isinstance(prov.get('original_recording_id'), str)
             and bool(prov['original_recording_id'].strip())
@@ -134,11 +136,18 @@ def audit(manifest, labels_csv, audio_dir):
     lineage_by_split = defaultdict(set)
     outcomes_by_audio_hash = defaultdict(list)
     for rec in records:
+        if not isinstance(rec, dict):
+            outcomes.append({'sound_name': '', 'split': None, 'status': 'HOLD',
+                             'reasons': ['BAD_CANDIDATE_RECORD'],
+                             'positive_spans_verified': [], 'negative_spans_verified': [],
+                             'n_positive_labels_in_source': 0, 'audio_observed': False})
+            continue
         name = rec.get('sound_name', '')
         split = rec.get('split')
         reasons = []
-        if not name or '/' in name or '\\' in name or not name.lower().endswith('.wav'):
+        if not isinstance(name, str) or not name or '/' in name or '\\' in name or not name.lower().endswith('.wav'):
             reasons.append('BAD_FILE_NAME')
+            name = '' if not isinstance(name, str) else name
         if split not in ('train', 'eval'):
             reasons.append('BAD_SPLIT')
         if not _valid_provenance(rec):
@@ -154,7 +163,14 @@ def audit(manifest, labels_csv, audio_dir):
             reasons.append('NO_POSITIVE_TIME_LABELS')
         if observed and any(s['end_s'] > observed['duration_s'] for s in spans):
             reasons.append('ANNOTATION_OUTSIDE_AUDIO')
-        checks = rec.get('independent_listening_checks') or []
+        raw_checks = rec.get('independent_listening_checks')
+        if raw_checks is None:
+            checks = []
+        elif isinstance(raw_checks, list):
+            checks = raw_checks
+        else:
+            checks = []
+            reasons.append('BAD_LISTENING_CHECKS')
         pos, neg = [], []
         if observed:
             for s in spans:
@@ -184,7 +200,8 @@ def audit(manifest, labels_csv, audio_dir):
     duplicate_lineage = sorted(k for k, v in lineage_by_split.items() if len(v) > 1)
     if duplicate_lineage:
         for rec, result in zip(records, outcomes):
-            if (rec.get('provenance') or {}).get('original_recording_id') in duplicate_lineage:
+            prov = rec.get('provenance') if isinstance(rec, dict) else None
+            if isinstance(prov, dict) and prov.get('original_recording_id') in duplicate_lineage:
                 _hold_for_leakage(result, 'TRAIN_EVAL_LINEAGE_LEAKAGE')
     for matching_audio in outcomes_by_audio_hash.values():
         if len({row['split'] for row in matching_audio}) > 1:
