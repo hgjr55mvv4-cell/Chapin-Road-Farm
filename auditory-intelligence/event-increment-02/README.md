@@ -21,7 +21,7 @@ python event_dev.py --pairs 400 --seed 20261023 --out results.json
 python export_cases.py --pairs 400 --out cases.csv
 ```
 
-Local execution on Python 3.13.5/Linux: **18/18 tests passed**; 400 positive + 400 negative captures processed. The fixed-template F method recognized 314/400 planted pairs with correct reported A/B start times (within 100 ms), missed 86/400 planted positives, and incorrectly accepted **0/400 negatives on this exposed generator**. Its measured test-set latency and detailed results are in [results.json](results.json). This is not an estimated field false-positive rate, and a more adversarial generator may break it.
+Local execution on Python 3.13.5/Linux: **18/18 tests passed**; 400 positive + 400 negative captures processed. The fixed-template F method recognized 314/400 planted pairs with correct reported A/B start times (within 100 ms), missed 86/400 planted positives, and incorrectly accepted **0/400 negatives on this exposed generator**. The committed reference counts are in [receipts/LOCAL_SUMMARY.json](receipts/LOCAL_SUMMARY.json). Running the command above creates a local `results.json` with detailed results and runtime for your run. This is not an estimated field false-positive rate, and a more adversarial generator may break it.
 
 E produced 168 positive pair-level "MATCH" outputs **with identity unverified**, 232 positive abstentions; it issued a false A→B match on 184/400 negative captures and abstained on 216/400. Calling E's unverified matches "correctly identified" would reproduce exactly the inferential error Astra identified.
 
