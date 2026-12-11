@@ -15,6 +15,7 @@
   "entrypoints": {
     "readme": "README.md",
     "human_research_index": "RESEARCH_INDEX.md",
+    "auditory_intelligence": "auditory-intelligence/README.md",
     "agent_contribution_guide": "AGENTS.md",
     "issues": "https://github.com/hgjr55mvv4-cell/Chapin-Road-Farm/issues",
     "contribution_guide": "harbor-co-listener/docs/RESEARCH_GUIDE.md"
