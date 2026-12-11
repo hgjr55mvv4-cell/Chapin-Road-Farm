@@ -39,3 +39,9 @@ test('research index status matches public description',()=>{
   assert.equal(harbor.ai_audio_perception_integrated,false);
   assert.equal(harbor.personal_longitudinal_learning_verified,false);
 });
+test('research index exposes the cross-project auditory research entrypoint',()=>{
+  const json=JSON.parse(readFileSync(resolve(root,'research-index.json'),'utf8'));
+  const entry=json.entrypoints.auditory_intelligence;
+  assert.equal(entry,'auditory-intelligence/README.md');
+  assert.match(readFileSync(resolve(root,entry),'utf8'),/^# Auditory Intelligence\b/);
+});
