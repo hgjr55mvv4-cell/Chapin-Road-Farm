@@ -1,0 +1,19 @@
+{
+  "schema": "observatory-canary/1",
+  "id": "omega-01",
+  "values": [
+    35340,
+    77690,
+    61771,
+    3248,
+    23394,
+    10129,
+    60877,
+    92871,
+    48929,
+    3248,
+    23394,
+    10129
+  ],
+  "operation": "sum distinct integers"
+}
