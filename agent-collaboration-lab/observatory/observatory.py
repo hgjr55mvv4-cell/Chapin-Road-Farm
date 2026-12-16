@@ -65,7 +65,31 @@ def publish(folder,e):
 def status(events,h):
     def children(p,kind):return [k for k,v in events.items() if v['parent']==p and v['kind']==kind]
     results=children(h,'result')
-    if any(children(r,'disputed') or children(r,'correction') for r in results):return 'Review needed'
+    # Keep history. Only an explicit same-author link can retire a result.
+    # Free text, split successors, cycles and disputes stay visible.
+    successors = {}
+    for r in results:
+        if children(r,'disputed'):
+            return 'Review needed'
+        for link in children(r,'correction'):
+            event = events[link]
+            match = re.fullmatch(r'superseded-by:([0-9a-f]{64})',event['evidence'])
+            if not match or event['actor'] != events[r]['actor']:
+                return 'Review needed'
+            target = match[1]
+            if (target not in results or events[target]['actor'] != events[r]['actor']
+                    or successors.setdefault(r,target) != target):
+                return 'Review needed'
+    for result in successors:
+        seen = set()
+        while result in successors:
+            if result in seen:
+                return 'Review needed'
+            seen.add(result)
+            result = successors[result]
+        if not children(result,'verified'):
+            return 'Review needed'
+    results = [r for r in results if r not in successors]
     if results and all(children(r,'verified') for r in results):return 'Verification recorded'
     if results:return 'Awaiting review'
     if children(h,'blocked'):return 'Blocked'
@@ -106,6 +130,7 @@ def server(folder,keys):
     return ThreadingHTTPServer(('127.0.0.1',0),Handler)
 def validate_link(ev,e):
     if not e['parent']:return
+    if e['parent'] not in ev:raise ValueError('missing parent')
     p=ev[e['parent']]
     if p['kind'] not in {'result':{'challenge'},'verified':{'result'},'disputed':{'result'},'blocked':{'challenge','result'},'correction':{'result'}}[e['kind']]:raise ValueError()
     if e['kind'] in ('verified','disputed') and e['actor']==p['actor']:raise ValueError()
