@@ -1,5 +1,5 @@
 """Synthetic three-surface reporting drill. Local only. No live grants."""
-from scoped import Fact, Edge, plan
+from scoped import Fact, Edge, plan, grant
 from collections import Counter
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -27,6 +27,8 @@ plus=base|{'extract'}
 changes=[base,plus,plus|{'vision'},plus,plus-{'ab'},plus]
 
 
+pins={e.name:grant(e) for e in catalog}
+
 def direct(source,allowed):
     # One shared, hand-written dispatch rule. Same permitted catalog each time.
     if not {'ab','summarize','bc','check'}<=allowed:
@@ -50,7 +52,7 @@ def run():
         for tick,allowed in enumerate(changes):
             states=Counter()
             for source in (csv,scan,pdf):
-                state,cost,path=plan(catalog,[source],verified,allowed)
+                state,cost,path=plan(catalog,[source],verified,{pins[n] for n in allowed})
                 if state=='UNKNOWN' or cost!=direct(source,allowed):
                     raise ValueError('comparison mismatch')
                 states[source.kind]=cost
