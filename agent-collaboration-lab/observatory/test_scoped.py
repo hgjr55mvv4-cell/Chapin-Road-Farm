@@ -1,7 +1,7 @@
 import itertools
 import random
 import unittest
-from scoped import Fact, Edge, plan, compare
+from scoped import Fact, Edge, plan, compare, grant
 
 
 def f(kind,surface='A',scope='demo',evidence='observed'):
@@ -9,7 +9,7 @@ def f(kind,surface='A',scope='demo',evidence='observed'):
 
 
 def allowed(edges):
-    return {e.name for e in edges}
+    return {grant(e) for e in edges}
 
 
 class Routing(unittest.TestCase):
@@ -42,12 +42,12 @@ class Routing(unittest.TestCase):
         direct=Edge('old',(f('x'),),f('g'),9)
         new=Edge('new',(f('x'),),f('g'),3)
         c=[direct,new]
-        changes=list(compare((c,allowed(c)),(c,{'old'}),{'job':([f('x')],f('g')),'same':([],f('y'))}))
+        changes=list(compare((c,allowed(c)),(c,{grant(direct)}),{'job':([f('x')],f('g')),'same':([],f('y'))}))
         self.assertEqual(changes,[('job',('FOUND',3,('new',)),('FOUND',9,('old',)))])
 
     def test_exhaustive(self):
         rng=random.Random(740213)
-        facts=list(map(f,'abcdef'))
+        facts=[f(k,evidence='fixture') for k in 'abcdef']
         for _ in range(400):
             c=[Edge(str(i),tuple(rng.sample(facts,rng.randrange(3))),rng.choice(facts),rng.randint(1,4))
                for i in range(rng.randint(1,7))]
