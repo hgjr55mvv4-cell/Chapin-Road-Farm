@@ -1,0 +1,19 @@
+{
+  "contract": {
+    "name": "sum-distinct@1",
+    "input": "integer-list",
+    "output": "integer",
+    "cost": 1,
+    "scope": "synthetic",
+    "evidence": "fixture",
+    "effect": "pure"
+  },
+  "implementation": "recipe/sum-distinct-v1",
+  "tests": [
+    [[], 0],
+    [[3, 3, 5], 8],
+    [[-4, 5, 5], 1]
+  ],
+  "provenance": "Observatory DEV, independent implementation from a relayed proposal",
+  "revocation": "withdraw-by-capsule-sha256"
+}
