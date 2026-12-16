@@ -1,0 +1,17 @@
+{
+  "append_duplicates": 30,
+  "conflict_detected": 1,
+  "correct": 30,
+  "direct_correct": 30,
+  "incorrect_rejected": 30,
+  "missing": 30,
+  "postpublication_exit": 15,
+  "precommit_exit": 15,
+  "receipts": 30,
+  "restored": 1,
+  "retries": 30,
+  "review": 10,
+  "stale_rejected": 30,
+  "tasks": 30,
+  "unique_files": 30
+}
