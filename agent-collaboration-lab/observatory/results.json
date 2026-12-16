@@ -1,0 +1,98 @@
+{
+  "exploratory": true,
+  "changes": [
+    {
+      "job": "new",
+      "before": null,
+      "after": [
+        3,
+        [
+          "parse-tip@1",
+          "compare@1",
+          "screen@1"
+        ]
+      ],
+      "status": "unblocked"
+    },
+    {
+      "job": "existing",
+      "before": [
+        13,
+        [
+          "inventory@1",
+          "compare@1"
+        ]
+      ],
+      "after": [
+        2,
+        [
+          "parse-tip@1",
+          "compare@1"
+        ]
+      ],
+      "status": "cheaper"
+    }
+  ],
+  "outcomes": {
+    "tip-only": {
+      "old": {
+        "correct": 36,
+        "wrong": 0,
+        "unknown": 28,
+        "witness_bytes": 0,
+        "questions": 172
+      },
+      "one": {
+        "correct": 36,
+        "wrong": 0,
+        "unknown": 28,
+        "witness_bytes": 0,
+        "questions": 172
+      },
+      "composed": {
+        "correct": 64,
+        "wrong": 0,
+        "unknown": 0,
+        "witness_bytes": 2240,
+        "questions": 124
+      },
+      "direct": {
+        "correct": 64,
+        "wrong": 0,
+        "unknown": 0,
+        "witness_bytes": 2240,
+        "questions": 124
+      }
+    },
+    "both": {
+      "old": {
+        "correct": 64,
+        "wrong": 0,
+        "unknown": 0,
+        "witness_bytes": 59976,
+        "questions": 132
+      },
+      "one": {
+        "correct": 64,
+        "wrong": 0,
+        "unknown": 0,
+        "witness_bytes": 59976,
+        "questions": 132
+      },
+      "composed": {
+        "correct": 64,
+        "wrong": 0,
+        "unknown": 0,
+        "witness_bytes": 2240,
+        "questions": 124
+      },
+      "direct": {
+        "correct": 64,
+        "wrong": 0,
+        "unknown": 0,
+        "witness_bytes": 2240,
+        "questions": 124
+      }
+    }
+  }
+}
