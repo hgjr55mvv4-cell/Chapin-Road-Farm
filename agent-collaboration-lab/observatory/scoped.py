@@ -1,7 +1,8 @@
 """OBSERVATORY DEV. Pure local planning with explicit, reviewed handoffs.
 A plan never executes network calls, grants permissions or authenticates an actor.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
+import hashlib, json, re
 from heapq import heappush, heappop
 from math import inf
 
@@ -23,15 +24,34 @@ class Edge:
     effect: str = 'pure'
 
 
+def check_fact(f):
+    if type(f) is not Fact or any(type(x) is not str or not re.fullmatch(
+            r'[A-Za-z0-9][A-Za-z0-9_.@/-]{0,95}', x) for x in vars(f).values()):
+        raise ValueError('invalid case-sensitive identifier')
+
+
+def grant(edge):
+    """Fingerprint a locally reviewed contract. No automatic approvals."""
+    validate([edge])
+    raw=json.dumps(asdict(edge),sort_keys=True,separators=(',',':')).encode()
+    return hashlib.sha256(b'observatory-edge/1\0'+raw).hexdigest()
+
+
 def validate(edges):
     if len(edges)>256 or len({e.name for e in edges})!=len(edges):
         raise ValueError('bad catalog')
     for e in edges:
-        if not e.name or type(e.cost)!=int or e.cost<1:
-            raise ValueError('invalid cost or identity')
+        if (type(e.name)!=str or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.@/-]{0,95}',e.name)
+                or type(e.cost)!=int or e.cost<1 or type(e.needs)!=tuple):
+            raise ValueError('invalid edge')
         for f in (*e.needs,e.gives):
-            if not isinstance(f,Fact) or not all(type(x)==str and x.strip() for x in vars(f).values()):
-                raise ValueError('incomplete fact')
+            check_fact(f)
+        if len(set(e.needs))!=len(e.needs):
+            raise ValueError('duplicate prerequisite')
+        if any(f.evidence!=e.gives.evidence for f in e.needs):
+            raise ValueError('evidence change requires independent review')
+        if not e.needs and e.gives.evidence not in ('fixture','claimed'):
+            raise ValueError('observations must enter as supplied facts')
         if e.effect=='transfer':
             if len(e.needs)!=1:
                 raise ValueError('transfer needs one input')
@@ -80,8 +100,14 @@ def lower(edges, given, goal):
 def plan(catalog, inputs, goal, allowed, limit=8, budget=1024):
     edges=tuple(catalog)
     validate(edges)
+    inputs=tuple(inputs)
+    for fact in (*inputs,goal):
+        check_fact(fact)
     given=frozenset(inputs)
-    edges=cone([e for e in edges if e.name in allowed],given,goal)
+    allowed=frozenset(allowed)
+    if any(type(k)!=str or not re.fullmatch('[0-9a-f]{64}',k) for k in allowed):
+        raise ValueError('use pinned contract hashes')
+    edges=cone([e for e in edges if grant(e) in allowed],given,goal)
     queue=[(lower(edges,given,goal),0,(),given)]
     best={given:(0,())}
     expanded=0
@@ -103,13 +129,17 @@ def plan(catalog, inputs, goal, allowed, limit=8, budget=1024):
             pair=(cost+e.cost,path+(e.name,))
             if pair<best.get(nxt,(inf,())):
                 best[nxt]=pair
+                if len(queue)>=4096:
+                    return 'UNKNOWN',None,()
                 heappush(queue,(pair[0]+lower(edges,nxt,goal),*pair,nxt))
     return 'NO_ROUTE_WITHIN_LIMIT',None,()
 
 
 def compare(before,after,jobs):
     # Recompute against complete snapshots. One timeout never erases other jobs.
+    before,after=((tuple(c),frozenset(a)) for c,a in (before,after))
     for job,(inputs,goal) in jobs.items():
+        inputs=tuple(inputs)
         old,new=(plan(c,inputs,goal,a) for c,a in (before,after))
         if old!=new or new[0]=='UNKNOWN':
             yield job,old,new
@@ -118,6 +148,7 @@ def compare(before,after,jobs):
 def opportunities(catalog, allowed, jobs, offers):
     """Rank reviewed hypothetical additions by exact replanning, never grant them."""
     catalog=tuple(catalog)
+    allowed=frozenset(allowed)
     offers=tuple(offers)
     if len(offers)>32 or len(jobs)>64:
         raise ValueError('outside small planning bounds')
@@ -129,7 +160,7 @@ def opportunities(catalog, allowed, jobs, offers):
         row=dict(offer=offer.name,opened=[],savings=0,unknown=[])
         for job,(inputs,goal) in jobs.items():
             a,b,_=before[job]
-            c,d,_=plan(catalog+(offer,),inputs,goal,set(allowed)|{offer.name})
+            c,d,_=plan(catalog+(offer,),inputs,goal,set(allowed)|{grant(offer)})
             if 'UNKNOWN' in (a,c):
                 row['unknown'].append(job)
             elif c=='FOUND':
