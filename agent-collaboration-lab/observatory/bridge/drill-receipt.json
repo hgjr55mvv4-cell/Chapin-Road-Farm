@@ -1,0 +1,12 @@
+{
+  "initial_matches": 3,
+  "duplicate_files_suppressed": 1,
+  "active_tasks_after_correction": 3,
+  "tasks_reopened": 1,
+  "reply_count_after_restore": 1,
+  "retry": "quiet",
+  "rollback_source": "intact",
+  "final_events": 8,
+  "root": "05f701b2d64048253736f031e0f4aabb65cdf85cc94b65ff4403509fa63dedac",
+  "independent_provider": "UNTESTED"
+}

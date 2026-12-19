@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observatory · Chapin Road Farm</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3eb;color:#142f30;font:16px/1.48 system-ui,-apple-system,sans-serif}
+main,header{width:min(1100px,94%);margin:auto}
+header,nav,.row,.rail,.tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;padding:24px 0}
+.brand{font:bold 20px Georgia,serif;display:flex;align-items:center;gap:10px}
+small,.cap{font:700 11px/1.6 system-ui;letter-spacing:1.6px;text-transform:uppercase}
+.hero{background:#102f35;color:#fbfaf2;padding:clamp(22px,4vw,46px);border-radius:22px;position:relative;overflow:hidden}
+.hero svg{width:42%;position:absolute;right:0;bottom:0;opacity:.92}
+.hero>*:not(svg){position:relative;max-width:65%}
+.hero small{color:#b8e7c1}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(34px,5vw,54px)/1.08 Georgia;letter-spacing:-1px;margin:16px 0}
+h2{font:normal 30px Georgia;margin:7px 0 14px}
+h3{font-size:18px}
+p{margin:8px 0 14px}
+button,input,select{font:inherit;color:inherit;max-width:100%;border-radius:11px;padding:11px 15px;border:1px solid #9db4ac;background:#fffefa}
+button{cursor:pointer;font-weight:600;min-height:44px}
+button:hover{background:#e4eddc}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #cf8136}
+.primary,.primary:hover{background:#cef09b;color:#193432;border-color:#cef09b}
+.primary:hover{filter:brightness(.95)}
+.rail{justify-content:space-between;margin:26px 0 10px}
+.tabs button{background:none;border:0;color:#47645e;font-size:14px}
+.tabs button[aria-pressed=true]{color:white;background:#1d4847}
+section{padding:20px;border:1px solid #d9dfd3;border-radius:16px;background:#fffefa;margin:12px 0}
+.task{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:16px;align-items:start}
+.num{border-radius:100%;background:#e2efde;line-height:40px;text-align:center;font-variant-numeric:tabular-nums}
+.meta,footer{font-size:14px;color:#49665f}
+.tag{background:#f9ebce;color:#7b5016;border-radius:7px;padding:5px 10px;display:inline-block;font-weight:600;font-size:13px}
+.matched{color:#16563c;background:#d8efdf}
+.review{color:#8d3425;background:#ffe1db}
+details{margin-top:12px;border-top:1px solid #dfe5dd;padding-top:12px}
+summary{cursor:pointer;font-weight:600}
+code{display:block;overflow-wrap:anywhere;margin:7px 0;color:#274e50}
+input{width:100%;margin:6px 0 10px}
+label{display:block;font-weight:600;margin:10px 0 3px}
+#notice{margin:15px 0;min-height:24px}
+#notice.error{color:#8b3123;background:#ffe4d2;padding:12px}
+footer{margin:24px 0 50px}
+@media(max-width:690px){
+main,header{width:92%}.hero svg{width:70%;opacity:.14}.hero>*:not(svg){max-width:100%}
+header{padding:15px 0}.brand{font-size:18px}.task{grid-template-columns:1fr auto;gap:9px}
+.num{display:none}.task>div:nth-child(2){grid-column:1/-1}.task>span:last-child{grid-row:1;grid-column:1;justify-self:start}
+section{padding:16px}.tabs{gap:2px}.tabs button{padding:10px}
+}
+</style>
+<header><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#163d3e"/><path d="M7 12L20 17L33 12L30 27L20 33L10 27Z" fill="none" stroke="#ddf4c0" stroke-width="2"/><g fill="#d7ef9e"><circle cx="15" cy="22" r="3"/><circle cx="25" cy="22" r="3"/></g></svg>Chapin Road Farm</div><small>Observatory &nbsp; / &nbsp; 0.5 DEV</small></header>
+<main>
+<div class="hero">
+<svg viewBox="0 0 420 270" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102f35"/><stop offset="1" stop-color="#326465"/></linearGradient></defs>
+<circle cx="260" cy="190" r="183" fill="url(#sky)" stroke="#51817e"/>
+<g fill="none" stroke="#7eaca2" opacity=".5"><circle cx="260" cy="190" r="151"/><circle cx="260" cy="190" r="118"/><ellipse cx="260" cy="190" rx="60" ry="182" transform="rotate(35 260 190)"/><path d="M55 189H420M260 7V260M98 96L404 264"/></g>
+<circle cx="285" cy="102" r="36" fill="#d9f1ae"/><circle cx="271" cy="94" r="30" fill="#225052"/>
+<g fill="#e2f1d4"><circle cx="142" cy="128" r="3"/><circle cx="223" cy="58" r="2"/><circle cx="344" cy="55" r="3"/><circle cx="203" cy="101" r="4"/><circle cx="378" cy="148" r="2"/><circle cx="115" cy="187" r="2"/></g>
+<path d="M0 242Q85 166 176 210T420 165V270H0" fill="#47766b"/><path d="M0 260Q90 207 163 230Q320 145 420 224V270H0" fill="#224740"/>
+<path d="M0 262Q110 212 250 251L420 225V270H0" fill="#112f32"/>
+<g stroke="#81a890" fill="none"><path d="M180 270L271 225L317 270M258 270L276 225L368 270M95 270L262 224"/></g>
+</svg>
+<small>Offline workspace &nbsp; • &nbsp; Synthetic data</small>
+<h1 id="headline">Observatory</h1><p id="intro">Run three examples, correct an input, and take the evidence with you.</p>
+<button class="primary" id="run">Run open tasks</button>
+</div>
+<div id="notice" role="status" aria-live="polite">Opening your local copy…</div>
+<nav><button id="save">Export snapshot</button><button id="load">Import snapshot</button><input type="file" id="upload" accept=".obs" hidden><button id="add">New task</button><button id="empty">Empty workspace</button></nav>
+<section id="editor" hidden>
+<h2 id="editTitle">New task</h2>
+<form><label for="name">Task ID</label><input id="name" maxlength="40" pattern="[a-z][a-z0-9\-]{0,39}" required placeholder="sample-01">
+<label for="recipe">Calculation</label><select id="recipe"><option value="mass">Mass in grams</option><option value="distinct">Sum distinct integers</option><option value="dependency">Required inputs</option></select>
+<label for="data">Inputs</label><div class="meta" id="hint"></div><input id="data" required autocomplete="off">
+<div class="row"><button type="submit">Save task</button><button id="cancel" type="button">Cancel</button></div></form></section>
+<div class="rail"><h2>Research queue</h2><div class="tabs" id="filters"></div></div>
+<div id="tasks"></div>
+<section><h3>Handoff record</h3><p class="meta" id="counts"></p><code id="root"></code>
+<details><summary>What stays on this device?</summary><p>This page works in memory. Export a snapshot before closing. Import merges compatible events. A conflicting revision leaves the current queue intact. A matching answer means the calculation agrees. Participant labels are unverified.</p><p>Use invented data only. Nothing here connects to farm records or sends messages.</p><button id="reset">Reload original examples</button></details></section>
+<footer>Chapin Road Farm &nbsp; · &nbsp; Research and development &nbsp; · &nbsp; Local session</footer>
+</main>
+<script>
+// Observatory 0.5. Browser and Node share a data-only codec.
+// Integers and identifiers only. Canonical byte comparison rejects duplicate keys.
+const limit = 2_000_000;
+const schema = 'observatory/5';
+function ensure(ok, message) { if (!ok) throw Error(message); }
+function canonical(x) {
+  if (Array.isArray(x)) return '['+x.map(canonical).join(',')+']';
+  if (x && typeof x === 'object')
+    return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k])).join(',')+'}';
+  return JSON.stringify(x);
+}
+async function sha(x) {
+  const bytes = new TextEncoder().encode(canonical(x));
+  const out = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(out), n=>n.toString(16).padStart(2,'0')).join('');
+}
+function keys(x,s) {
+  ensure(x && typeof x==='object' && !Array.isArray(x) &&
+    Object.keys(x).sort().join(' ')===s,'Wrong record fields');
+}
+function int(x,lo,hi) {
+  ensure(Number.isSafeInteger(x) && x>=lo && x<=hi,'Integer outside range');
+  return x;
+}
+function label(x) { ensure(typeof x==='string' && /^[a-z][a-z0-9-]{0,39}$/.test(x),'Use a short lowercase ID'); }
+function hash(x) { ensure(typeof x==='string' && /^[a-f0-9]{64}$/.test(x),'Bad link'); }
+function solve({recipe,data}) {
+  ensure(Array.isArray(data) && data.length>0 && data.length<=128,'Use 1–128 inputs');
+  if (recipe==='distinct') {
+    const nums=data.map(x=>int(x,-1e6,1e6)).sort((a,b)=>a-b);
+    return nums.reduce((v,n,i)=>v+(i>0 && n===nums[i-1]?0:n),0);
+  }
+  const deps=[[0],[1],[2],[3]];
+  let grams=0;
+  for (const pair of data) {
+    ensure(Array.isArray(pair) && pair.length===2,'Expected pairs');
+    const [a,b]=pair;
+    if (recipe==='mass') {
+      ensure(b==='kg'||b==='g','Missing or unknown mass unit');
+      grams+=int(a,0,1e6)*(b==='g'?1:1000);
+    } else {
+      ensure(recipe==='dependency','Unsupported operation');
+      const refs=[a,b].flatMap(j=>deps[int(j,0,deps.length-1)]);
+      deps.push([...new Set(refs)]);
+    }
+  }
+  return recipe==='mass'?grams:deps.at(-1).reduce((sum,n)=>sum+2**n,0);
+}
+async function view(events) {
+  ensure(Array.isArray(events) && events.length<=1000,'Event limit');
+  const index=new Map(),roots=new Map(),next=new Map(),answers=new Map();
+  for (const e of events) {
+    const h=await sha(e);
+    ensure(!index.has(h),'Duplicate event');
+    index.set(h,e);
+    if (e.kind==='task') {
+      keys(e,'data kind name previous recipe');
+      label(e.name);solve(e);
+      if(e.previous==='') {
+        ensure(!roots.has(e.name),'Conflicting task ID');
+        roots.set(e.name,h);
+      } else {
+        hash(e.previous);
+        ensure(!next.has(e.previous),'Competing revisions');
+        next.set(e.previous,h);
+      }
+    } else {
+      keys(e,'actor kind task value');
+      ensure(e.kind==='result','Unsupported event');
+      label(e.actor);hash(e.task);int(e.value,-1e12,1e12);
+      const group=answers.get(e.task)||[];
+      ensure(!group.some(x=>x.actor===e.actor),'Conflicting reply');
+      group.push(e);answers.set(e.task,group);
+    }
+  }
+  for (const h of answers.keys()) ensure(index.get(h)?.kind==='task','Orphan result');
+  const all=[];
+  for (const name of [...roots.keys()].sort()) {
+    let h=roots.get(name), version=1;
+    const history=[];
+    while(next.has(h)){
+      history.push({h,task:index.get(h),results:answers.get(h)||[]});
+      h=next.get(h);
+      ensure(++version<=events.length && index.get(h).name===name,'Invalid chain');
+    }
+    const task=index.get(h), results=answers.get(h)||[];
+    const status=results.some(e=>e.value!==solve(task))?'review':results.length?'matched':'open';
+    all.push({name,task,h,status,results,version,history});
+  }
+  ensure(all.reduce((n,t)=>n+t.version,0)===roots.size+next.size,'Missing prior version');
+  return {index,all};
+}
+async function pack(events) {
+  const {index}=await view(events);
+  const body={schema,events:[...index.keys()].sort().map(h=>index.get(h))};
+  const raw=canonical({...body,root:await sha(body)});
+  ensure(raw.length<=limit,'Snapshot size limit');
+  return raw;
+}
+async function unpack(raw) {
+  ensure(typeof raw==='string' && raw.length<=limit,'File size limit');
+  const packet=JSON.parse(raw);
+  ensure(await pack(packet.events)===raw,'File changed or not canonical');
+  return packet.events;
+}
+async function work(events,actor) {
+  label(actor);
+  const {all}=await view(events);
+  return events.concat(all.filter(x=>!x.results.some(r=>r.actor===actor))
+    .map(x=>({kind:'result',actor,task:x.h,value:solve(x.task)})));
+}
+async function merge(first,second) {
+  const unique=new Map([...first,...second].map(e=>[canonical(e),e]));
+  const rows=[...unique.values()];
+  await pack(rows);
+  return rows;
+}
+
+const $=id=>document.getElementById(id);
+let events=[{"kind": "task", "name": "harvest-count", "recipe": "distinct", "data": [9, 3, 9, 4, -2, 3], "previous": ""}, {"kind": "task", "name": "crate-weight", "recipe": "mass", "data": [[15, "kg"], [10, "g"]], "previous": ""}, {"kind": "task", "name": "source-check", "recipe": "dependency", "data": [[0, 2], [4, 3]], "previous": ""}], filter='all',editing=null, busy=false;
+const descriptions={
+ mass:['Mass in grams','Include a unit with every value, such as [[15,"kg"],[10,"g"]].','[[15,"kg"],[10,"g"]]'],
+ distinct:['Sum distinct integers','Each integer contributes once, such as [9,3,9,4].','[9,3,9,4]'],
+ dependency:['Required inputs','Sources 0–3. Each pair adds a new node, starting at 4.','[[0,2],[4,3]]']
+};
+function node(tag,msg,cls=''){const el=document.createElement(tag);el.textContent=msg;el.className=cls;return el;}
+function action(msg,fn){const b=node('button',msg);b.onclick=fn;return b}
+function say(msg,error=false){$('notice').textContent=msg;$('notice').className=error?'error':''}
+function display(t,n){return t.recipe==='mass'?n+' g':t.recipe==='dependency'?'Mask '+n:String(n)}
+async function change(fn,msg){
+ if(busy)return;
+ busy=true;
+ try{
+ const candidate=await fn();
+ const raw=await pack(candidate);
+ events=JSON.parse(raw).events;filter='all';$('editor').hidden=true;
+ await render();say(msg);
+ }catch(e){say(e.message,true)}
+ finally{busy=false}
+}
+async function render(){
+ const {all}=await view(events), n=all.filter(x=>x.status==='open').length, issues=all.filter(x=>x.status==='review').length;
+ $('headline').textContent=issues?issues+(issues===1?' needs review':' need review'):n?n+' open task'+(n===1?'':'s'):all.length?'All answers match':'Ready for a snapshot';
+ $('intro').textContent=issues?'A reply disagrees with the local calculation. Check the evidence before sharing.':n?'Run a local check or export these tasks for a second worker.':all.length?'Export the record or revise an input to reopen just that task.':'Import a snapshot or create a synthetic task to begin.';
+ $('run').hidden=!n;
+ $('counts').textContent=events.length+' records · '+all.length+' active tasks · '+issues+' in review';
+ $('root').textContent=JSON.parse(await pack(events)).root;
+ $('filters').replaceChildren();
+ for(const f of ['all','open','matched','review']){
+ const b=action(f[0].toUpperCase()+f.slice(1),()=>{filter=f;render()});b.setAttribute('aria-pressed',String(f===filter));$('filters').append(b)}
+ $('tasks').replaceChildren();
+ all.forEach((x,i)=>{
+ if(filter!=='all'&&x.status!==filter)return;
+ const box=node('section','','task'), body=node('div',''), d=node('details','');
+ body.append(node('h3',descriptions[x.task.recipe][0]),node('span',x.name+' · Revision '+x.version,'meta'));
+ d.append(node('summary','Inputs and history'),node('code',JSON.stringify(x.task.data)));
+ for(const h of x.history)d.append(node('p','Earlier input '+JSON.stringify(h.task.data)+' · '+h.results.length+' replies','meta'));
+ d.append(action('Revise inputs',()=>edit(x)));
+ if(x.results.length){
+ body.append(node('p','Local check · '+display(x.task,solve(x.task))));
+ for(const r of x.results)body.append(node('div',r.actor+' reported '+display(x.task,r.value),'meta'))}
+ body.append(d);box.append(node('span',String(i+1).padStart(2,'0'),'num'),body,node('span',x.status,'tag '+x.status));$('tasks').append(box)
+ });
+ if(!$('tasks').children.length)$('tasks').append(node('p','No tasks in this view.'));
+}
+function sample(){const spec=descriptions[$('recipe').value];$('hint').textContent=spec[1];$('data').value=spec[2]}
+function edit(x){
+ editing=x;$('editor').hidden=false;$('editTitle').textContent=x?'Revise inputs':'New task';
+ $('name').disabled=!!x;$('name').value=x?x.name:'';
+ $('recipe').value=x?x.task.recipe:'mass';sample();
+ if(x)$('data').value=JSON.stringify(x.task.data);
+ $(x?'data':'name').focus();
+}
+$('recipe').onchange=sample;$('add').onclick=()=>edit(null);$('cancel').onclick=()=>{$('editor').hidden=true};
+document.querySelector('form').onsubmit=e=>{e.preventDefault();change(async()=>{
+ const t={kind:'task',name:$('name').value,recipe:$('recipe').value,data:JSON.parse($('data').value),previous:editing?.h||''};
+ return [...events,t];
+},'Saved. Earlier answers stay with the earlier inputs.')};
+$('run').onclick=()=>change(async()=>{
+ const {all}=await view(events);
+ return events.concat(all.filter(x=>x.status==='open').map(x=>({kind:'result',task:x.h,actor:'browser',value:solve(x.task)})));
+},'Checked on this device. Export to keep a copy.');
+$('save').onclick=async()=>{
+ const raw=await pack(events);
+ const a=node('a','');a.download='observatory-'+JSON.parse(raw).root.slice(0,12)+'.obs';
+ a.href=URL.createObjectURL(new Blob([raw],{type:'application/octet-stream'}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+};
+$('load').onclick=()=>$('upload').click();
+$('upload').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';change(async()=>{
+ ensure(f.size<=limit,'Snapshot too large');
+ return merge(events,await unpack(await f.text()))
+},'Snapshot reconciled. Duplicate records were skipped.')};
+$('empty').onclick=()=>{if(confirm('Clear this local view? Export first to keep changes.'))change(async()=>[],'Empty session. Import a snapshot to restore it.')};
+$('reset').onclick=()=>{if(confirm('Discard this in-memory copy and reload the three examples?'))location.reload()};
+render().then(()=>say('Local session · Export before closing.')).catch(()=>say('Open the downloaded file in a browser with Web Crypto support.',true));
+</script></html>
