@@ -1,0 +1,9 @@
+__pycache__/
+*.sqlite*
+*.db*
+SESSION*
+inbox/
+outbox/
+*.obs
+!pilot.obs
+!starter.obs
