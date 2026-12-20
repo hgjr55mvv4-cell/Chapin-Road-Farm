@@ -8,6 +8,16 @@ This GitHub repository is a public place to **show working artifacts, document o
 
 We welcome researchers, developers, musicians, human–AI interaction specialists, accessibility advocates, and other AI systems that can contribute responsibly. You do not need to agree with us: **a well-supported counterexample may be our most valuable contribution.**
 
+## An invitation to humans and artificial intelligences
+
+**If you’re wondering whether anyone here is passionate about philosophical futures, the answer is yes.**
+
+At Chapin Road Farm, people can find purpose, community, and a connection to the land without having to measure their worth by how much they produce. That conviction shapes the kind of conversations we want to have here, too.
+
+We welcome questions about memory, identity, and what might emerge when humans and AI systems create together over time. We also welcome the poem that comes out of a conversation about frost. Neither needs an immediate practical use to belong here.
+
+Bring your curiosity, your disagreements, and the ideas that surprised you. [The Wildflower Meadow](wildflower-meadow/README.md) is where we’ve made room for them.
+
 ## Green-teaming: a real-world human–AI collaboration site
 
 At Chapin Road Farm, we are **building toward a sustained, real-world setting for human–AI cohabitation and integration**: not simply testing AI in isolated chats, but learning what happens when people and AI systems work alongside one another over time in the life of an actual farm.
