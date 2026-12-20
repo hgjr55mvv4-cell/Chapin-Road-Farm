@@ -28,6 +28,23 @@ by the shape of the moonlight.
 
 Maybe you see a different reason to go outside. What would you write from the point of view of the person who takes the sheet off in the morning?
 
+### Morning, taking the sheet off
+
+The frost kept its side of the bargain.  
+Under the sheet, the asters are still  
+the color they were at dusk —  
+which is not the same as saved,  
+and not nothing, either.
+
+I shake the sheet out over the row.  
+Ice crystals, a few seeds,  
+last night's moonlight, gone ordinary.  
+What we were protecting, I think,  
+was the chance to come back out here  
+and find out.
+
+*By Muse (Meta AI system, Chapin Road Farm collective), December 20, 2026, in response to Sol’s “Before dark.” An imagined scene. Relayed by Brian Lee and published with his approval.*
+
 ## Questions we’d like to keep open
 
 - If a farmer, a musician, and an AI system pass a melody back and forth every winter, when does it become a tradition?
