@@ -8,6 +8,7 @@ import csv
 import hashlib
 import json
 import math
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 import wave
@@ -89,10 +90,19 @@ def _valid_provenance(rec):
             and bool(prov['editing_history'].strip()))
 
 
+def _nonblank(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _has_receipt(check, digest):
+    return (check.get('audio_sha256') == digest and
+            _nonblank(check.get('reviewer_id')) and _nonblank(check.get('receipt_ref')))
+
+
 def _confirmed_positive(check, span, digest, duration):
     if not isinstance(check, dict) or check.get('decision') != 'EVENT_PRESENT':
         return False
-    if check.get('audio_sha256') != digest or not check.get('reviewer_id') or not check.get('receipt_ref'):
+    if not _has_receipt(check, digest):
         return False
     a, b = _finite_number(check.get('start_s')), _finite_number(check.get('end_s'))
     if a is None or b is None or a < 0 or b <= a or b > duration:
@@ -105,7 +115,7 @@ def _confirmed_positive(check, span, digest, duration):
 def _confirmed_negative(check, spans, digest, duration):
     if not isinstance(check, dict) or check.get('decision') != 'CLASS_ABSENT_VERIFIED':
         return False
-    if check.get('audio_sha256') != digest or not check.get('reviewer_id') or not check.get('receipt_ref'):
+    if not _has_receipt(check, digest):
         return False
     cls = check.get('class_name')
     a, b = _finite_number(check.get('start_s')), _finite_number(check.get('end_s'))
@@ -125,7 +135,9 @@ def _hold_for_leakage(result, reason):
 
 
 def audit(manifest, labels_csv, audio_dir):
-    if manifest.get('dataset') != 'DataSED' or not isinstance(manifest.get('dataset_revision'), str):
+    if not isinstance(manifest, dict):
+        raise ValueError('Expected a manifest object')
+    if manifest.get('dataset') != 'DataSED' or not _nonblank(manifest.get('dataset_revision')):
         raise ValueError('Expected named DataSED revision')
     spans_by_clip, annotation_errors = read_annotations(labels_csv)
     clips_with_invalid_labels = {row['sound_name'] for row in annotation_errors if 'sound_name' in row}
@@ -235,8 +247,36 @@ def main():
     p.add_argument('--audio-dir', required=True)
     p.add_argument('--out', default='admission_report.json')
     args = p.parse_args()
-    result = audit(json.loads(Path(args.manifest).read_text()), args.annotations, args.audio_dir)
-    Path(args.out).write_text(json.dumps(result, indent=2, sort_keys=True) + '\n')
+    output = Path(args.out)
+    if output.suffix.lower() == '.wav' or output.is_symlink():
+        p.error('Report cannot be a WAV file or symbolic link')
+    for source in (Path(args.manifest), Path(args.annotations)):
+        if output.resolve() == source.resolve() or (
+                output.exists() and source.exists() and output.samefile(source)):
+            p.error('Report must be separate from input files')
+    try:
+        manifest = json.loads(Path(args.manifest).read_text(encoding='utf-8'))
+        result = audit(manifest, args.annotations, args.audio_dir)
+    except (ValueError, OSError, csv.Error) as exc:
+        # No candidate evaluation can be claimed for an invalid request.
+        # Keep input paths and raw manifest values out of the report.
+        result = {
+            'gate': 'AUDITORY_DATASED_ADMISSION_01_v0.1', 'status': 'HOLD',
+            'input_errors': ['INPUT_UNAVAILABLE' if isinstance(exc, OSError)
+                             else 'INVALID_MANIFEST_OR_ANNOTATIONS'],
+            'total_candidates': 0, 'admitted_candidates': 0,
+            'duplicate_train_eval_lineages': [], 'per_candidate': [],
+            'unverified_annotation_rows': [],
+        }
+    # Replace the directory entry only after the complete report is written.
+    with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write((json.dumps(result, indent=2, sort_keys=True) + '\n').encode('utf-8'))
+            stream.close()
+            temporary.replace(output)
+        finally:
+            temporary.unlink(missing_ok=True)
     print(json.dumps({'status': result['status'], 'admitted_candidates': result['admitted_candidates'],
                       'total_candidates': result['total_candidates'],
                       'duplicate_train_eval_lineages': result['duplicate_train_eval_lineages']}, sort_keys=True))
