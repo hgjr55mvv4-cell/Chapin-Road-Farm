@@ -4,6 +4,8 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import struct
 import tempfile
 import unittest
@@ -38,6 +40,63 @@ class AdmissionTests(unittest.TestCase):
                 {'decision':'CLASS_ABSENT_VERIFIED','class_name':'Vehicle idling',
                  'start_s':0.5,'end_s':0.8,'audio_sha256':self.digest,
                  'reviewer_id':'reviewer-A','receipt_ref':'synthetic-test-check'}]}]}
+
+    def test_manifest_requires_object_and_named_revision(self):
+        for bad in (None, [], False, 2, "x", {}, dict(self.base, dataset_revision="  ")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                audit(bad, self.csv, self.root)
+
+    def test_listening_metadata_requires_nonblank_text(self):
+        checks = self.base['candidates'][0]['independent_listening_checks']
+        for check in checks:
+            for field in ('reviewer_id', 'receipt_ref'):
+                original = check[field]
+                for bad in (True, 1, ['id'], {'id': 1}, '  '):
+                    with self.subTest(decision=check['decision'], field=field, bad=bad):
+                        check[field] = bad
+                        self.assertEqual(self.run_audit()['status'], 'HOLD')
+                check[field] = original
+        self.assertEqual(self.run_audit()['status'], 'ADMIT')
+
+    def test_cli_replaces_previous_admit_on_bad_input(self):
+        manifest = self.root / 'request.json'
+        report = self.root / 'report.json'
+        script = Path(__file__).resolve().parents[1] / 'admission.py'
+        cmd = [sys.executable] + (['-O'] if sys.flags.optimize else [])
+        cmd += [str(script), '--manifest', str(manifest), '--annotations', str(self.csv),
+                '--audio-dir', str(self.root), '--out', str(report)]
+
+        def invoke():
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+
+        manifest.write_text('{')
+        for source in (manifest, self.csv, self.root / 'S-0001.wav'):
+            before = source.read_bytes()
+            proc = subprocess.run(cmd[:-1] + [str(source)], capture_output=True, timeout=10)
+            self.assertEqual(proc.returncode, 2)
+            self.assertEqual(source.read_bytes(), before)
+
+        good = json.dumps(self.base)
+        manifest.write_text(good)
+        self.assertEqual(invoke().returncode, 0)
+        approved = report.read_bytes()
+        self.assertEqual(json.loads(approved)['status'], 'ADMIT')
+        invalid = [None, [], 34, 'x', False, {}, dict(self.base, dataset='other'),
+                   dict(self.base, dataset_revision=1), dict(self.base, candidates=[]),
+                   dict(self.base, dataset_revision=''), dict(self.base, dataset_revision='   ')]
+        for raw in [json.dumps(x) for x in invalid] + ['{', good]:
+            with self.subTest(raw=raw):
+                report.write_bytes(approved)
+                manifest.write_text(raw)
+                if raw == good:
+                    self.csv.unlink()
+                proc = invoke()
+                result = json.loads(report.read_bytes())
+                self.assertEqual(result['status'], 'HOLD')
+                self.assertEqual(proc.returncode, 2)
+                self.assertEqual(json.loads(proc.stdout)['status'], 'HOLD')
+                self.assertEqual(result['admitted_candidates'], 0)
+                self.assertTrue(result['input_errors'])
 
     def run_audit(self, obj=None):
         return audit(self.base if obj is None else obj, self.csv, self.root)
