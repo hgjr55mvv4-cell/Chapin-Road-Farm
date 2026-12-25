@@ -6,6 +6,7 @@ No label absence is treated as evidence of silence or absence of a class.
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import tempfile
@@ -15,6 +16,7 @@ import wave
 
 REQUIRED_COLUMNS = ('sound_name', 'class_name', 'start_time', 'end_time')
 TOLERANCE_S = 0.5
+MAX_AUDIO_BYTES = 64 * 1024 * 1024
 
 
 def _finite_number(value):
@@ -53,14 +55,19 @@ def inspect_wav(path, expected_sha256):
     p = Path(path)
     if not p.is_file():
         return None, 'MISSING_AUDIO'
-    if p.stat().st_size > 64 * 1024 * 1024:
+    # Check and decode one bounded snapshot, even if the path changes.
+    try:
+        with p.open('rb') as stream:
+            data = stream.read(MAX_AUDIO_BYTES + 1)
+    except OSError:
+        return None, 'UNREADABLE_AUDIO'
+    if len(data) > MAX_AUDIO_BYTES:
         return None, 'AUDIO_TOO_LARGE_FOR_BOUNDED_ADMISSION'
-    data = p.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     if not isinstance(expected_sha256, str) or len(expected_sha256) != 64 or digest.lower() != expected_sha256.lower():
         return None, 'AUDIO_HASH_MISMATCH'
     try:
-        with wave.open(str(p), 'rb') as w:
+        with wave.open(io.BytesIO(data), 'rb') as w:
             n = w.getnframes(); sr = w.getframerate()
             if not sr or n <= 0 or w.getcomptype() != 'NONE':
                 return None, 'UNSUPPORTED_AUDIO'
