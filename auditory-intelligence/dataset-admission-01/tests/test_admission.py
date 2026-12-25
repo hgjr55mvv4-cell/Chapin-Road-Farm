@@ -41,6 +41,52 @@ class AdmissionTests(unittest.TestCase):
                  'start_s':0.5,'end_s':0.8,'audio_sha256':self.digest,
                  'reviewer_id':'reviewer-A','receipt_ref':'synthetic-test-check'}]}]}
 
+    def test_audio_replaced_after_hash_uses_original_duration(self):
+        from unittest.mock import patch
+        target = self.root / 'S-0001.wav'
+        replacement = self.root / 'long.wav'
+        with wave.open(str(replacement), 'wb') as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(8000)
+            w.writeframes(bytes(32000))
+        self.csv.write_text(self.csv.read_text().replace('0.10,0.40', '1.10,1.40'))
+        positive, negative = self.base['candidates'][0]['independent_listening_checks']
+        positive.update(start_s=1.1, end_s=1.4)
+        negative.update(start_s=1.5, end_s=1.8)
+        self.assertEqual(self.run_audit()['status'], 'HOLD')
+        real_hash = hashlib.sha256
+
+        def swap(data):
+            result = real_hash(data)
+            replacement.replace(target)
+            return result
+
+        with patch('admission.hashlib.sha256', swap):
+            row = self.run_audit()['per_candidate'][0]
+        self.assertFalse(replacement.exists())
+        self.assertEqual(row['status'], 'HOLD')
+        self.assertIn('ANNOTATION_OUTSIDE_AUDIO', row['reasons'])
+        self.assertEqual(inspect_wav(target, self.digest)[1], 'AUDIO_HASH_MISMATCH')
+
+    def test_audio_read_is_bounded_even_if_file_grows(self):
+        from unittest.mock import patch
+        target = self.root / 'S-0001.wav'
+        calls = []
+
+        class Reader(io.BytesIO):
+            def read(self, size=-1):
+                calls.append(size)
+                return super().read(size)
+
+        with patch.object(Path, 'open', return_value=Reader(target.read_bytes())):
+            observed, error = inspect_wav(target, self.digest)
+        self.assertIsNone(error)
+        self.assertEqual(calls, [64 * 1024 * 1024 + 1])
+        with patch('admission.MAX_AUDIO_BYTES', 128):
+            self.assertEqual(inspect_wav(target, self.digest)[1],
+                             'AUDIO_TOO_LARGE_FOR_BOUNDED_ADMISSION')
+
     def test_manifest_requires_object_and_named_revision(self):
         for bad in (None, [], False, 2, "x", {}, dict(self.base, dataset_revision="  ")):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
