@@ -20,10 +20,12 @@ MAX_AUDIO_BYTES = 64 * 1024 * 1024
 
 
 def _finite_number(value):
+    if isinstance(value, bool):
+        return None
     try:
         out = float(value)
         return out if math.isfinite(out) else None
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
@@ -126,7 +128,7 @@ def _confirmed_negative(check, spans, digest, duration):
         return False
     cls = check.get('class_name')
     a, b = _finite_number(check.get('start_s')), _finite_number(check.get('end_s'))
-    if not cls or a is None or b is None or a < 0 or b <= a or b > duration:
+    if not _nonblank(cls) or cls != cls.strip() or a is None or b is None or a < 0 or b <= a or b > duration:
         return False
     # Any overlapping positive source label blocks an unambiguous negative.
     if any(s['class_name'] == cls and a < s['end_s'] and b > s['start_s'] for s in spans):
