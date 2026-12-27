@@ -172,6 +172,32 @@ class AdmissionTests(unittest.TestCase):
         self.base['candidates'][0]['independent_listening_checks'] = self.base['candidates'][0]['independent_listening_checks'][:1]
         self.assertIn('NO_VERIFIED_NEGATIVES', self.run_audit()['per_candidate'][0]['reasons'])
 
+    def test_negative_requires_clean_class_name(self):
+        negative = self.base['candidates'][0]['independent_listening_checks'][1]
+        negative.update(start_s=0.2, end_s=0.35)
+        for name in ('   ', True, 1, ['car'], {'x': 1}, ' Dog barkings and howlings '):
+            with self.subTest(name=name):
+                negative['class_name'] = name
+                row = self.run_audit()['per_candidate'][0]
+                self.assertIn('NO_VERIFIED_NEGATIVES', row['reasons'])
+                self.assertEqual(row['negative_spans_verified'], [])
+        negative['class_name'] = 'Vehicle idling'
+        self.assertEqual(self.run_audit()['status'], 'ADMIT')
+
+    def test_invalid_receipt_times_do_not_abort_audit(self):
+        checks = self.base['candidates'][0]['independent_listening_checks']
+        for index, reason in enumerate(('POSITIVE_LABELS_NOT_INDEPENDENTLY_VERIFIED',
+                                        'NO_VERIFIED_NEGATIVES')):
+            for field in ('start_s', 'end_s'):
+                original = checks[index][field]
+                for bad in (10**400, -10**400, float('inf'), float('nan'), False, True):
+                    with self.subTest(index=index, field=field, value=bad):
+                        checks[index][field] = bad
+                        row = self.run_audit()['per_candidate'][0]
+                        self.assertIn(reason, row['reasons'])
+                checks[index][field] = original
+        self.assertEqual(self.run_audit()['status'], 'ADMIT')
+
     def test_negative_cannot_overlap_positive(self):
         ch = self.base['candidates'][0]['independent_listening_checks'][1]
         ch.update({'class_name':'Dog barkings and howlings','start_s':0.2,'end_s':0.35})
