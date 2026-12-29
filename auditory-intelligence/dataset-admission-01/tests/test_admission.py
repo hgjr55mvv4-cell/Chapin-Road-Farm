@@ -127,6 +127,11 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(invoke().returncode, 0)
         approved = report.read_bytes()
         self.assertEqual(json.loads(approved)['status'], 'ADMIT')
+        original = self.csv.read_text()
+        self.csv.write_text('class_name,' + original.replace('\nS-0001', '\nOther,S-0001'))
+        self.assertEqual(invoke().returncode, 2)
+        self.assertEqual(json.loads(report.read_bytes())['status'], 'HOLD')
+        self.csv.write_text(original)
         invalid = [None, [], 34, 'x', False, {}, dict(self.base, dataset='other'),
                    dict(self.base, dataset_revision=1), dict(self.base, candidates=[]),
                    dict(self.base, dataset_revision=''), dict(self.base, dataset_revision='   ')]
@@ -143,6 +148,20 @@ class AdmissionTests(unittest.TestCase):
                 self.assertEqual(json.loads(proc.stdout)['status'], 'HOLD')
                 self.assertEqual(result['admitted_candidates'], 0)
                 self.assertTrue(result['input_errors'])
+
+    def test_duplicate_required_columns_rejected_in_both_orders(self):
+        header, row = self.csv.read_text().splitlines()
+        for field, other in [('class_name', 'Vehicle idling'), ('sound_name', 'Other.wav'),
+                             ('start_time', '0.09'), ('end_time', '0.9')]:
+            for first in (True, False):
+                with self.subTest(field=field, first=first):
+                    lines = ([field + ',' + header, other + ',' + row] if first
+                             else [header + ',' + field, row + ',' + other])
+                    self.csv.write_text('\n'.join(lines) + '\n')
+                    with self.assertRaisesRegex(ValueError, 'Duplicate required'):
+                        self.run_audit()
+        self.csv.write_text(header + ',notes\n' + row + ',example\n')
+        self.assertEqual(self.run_audit()['status'], 'ADMIT')
 
     def run_audit(self, obj=None):
         return audit(self.base if obj is None else obj, self.csv, self.root)

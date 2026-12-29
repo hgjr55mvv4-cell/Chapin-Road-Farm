@@ -35,6 +35,8 @@ def read_annotations(csv_path):
         reader = csv.DictReader(f)
         if not reader.fieldnames or not set(REQUIRED_COLUMNS).issubset(reader.fieldnames):
             raise ValueError('Missing required time-label columns')
+        if any(reader.fieldnames.count(key) > 1 for key in REQUIRED_COLUMNS):
+            raise ValueError('Duplicate required time-label columns')
         spans = defaultdict(list)
         problems = []
         for n, row in enumerate(reader, start=2):
